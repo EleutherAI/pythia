@@ -432,3 +432,15 @@ The following license applies to all code in this GitHub repo, as well as the Py
    See the License for the specific language governing permissions and
    limitations under the License.
 ```
+
+
+## Contributing
+
+We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on
+how to report bugs, suggest features, and submit pull requests.
+
+By participating, you agree to our [Code of Conduct](CODE_OF_CONDUCT.md).
+
+---
+
+*[Mukller](https://github.com/Mukller)*
