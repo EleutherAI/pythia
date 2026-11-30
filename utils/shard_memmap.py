@@ -5,21 +5,21 @@ import numpy as np
 from tqdm import tqdm
 
 
+SHARD_SIZE = 5_000_000_000  # bytes
+
+
 def shard(
     input_file: str,
     output_dir: str,
 ):
     """Shard a Megatron .bin file into ~ 4.5 GB chunks"""
-    SHARD_SIZE = 5_000_000_000 # bytes ~= 4.5 GB 
-    
     # load in memmapped .bin file
     full_idx_map = np.memmap(input_file, mode="r", order="C")
 
-    # get number of chunks (rounds down bc start counting from shard number 0)
-    num_chunks = full_idx_map.shape[0] // SHARD_SIZE
+    last_shard = (full_idx_map.shape[0] - 1) // SHARD_SIZE
 
     # chunk by iterating over file
-    for i in tqdm(range(num_chunks + 1)): # while still have file contents remaining to chunk:
+    for i in tqdm(range(last_shard + 1)): # while still have file contents remaining to chunk:
         
         start_idx = i * SHARD_SIZE
         end_idx = (i + 1) * SHARD_SIZE
@@ -29,7 +29,7 @@ def shard(
         else:
             chunk = full_idx_map[start_idx:end_idx]
 
-        shard_filename = os.path.join(output_dir, os.path.basename(input_file)[:-4]) + f"-{i:05}-of-{num_chunks:05}.bin"
+        shard_filename = os.path.join(output_dir, os.path.basename(input_file)[:-4]) + f"-{i:05}-of-{last_shard:05}.bin"
         with open(shard_filename, "wb+") as out_shard_file:
             print(f"Dumping shard {i:05} to {shard_filename} ...")
             chunk.tofile(out_shard_file)
