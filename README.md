@@ -236,14 +236,28 @@ Next, we must download the appropriate dataset. We provide preshuffled versions 
 > Tip: Make sure to replace `path/to/*` to appropriate paths where you intend to save datasets downloaded from Huggingface.
 - To download standard version, use 
   ```py
-  from huggingface_hub import hf_hub_download
-  hf_hub_download(repo_id="EleutherAI/pile-standard-pythia-preshuffled", repo_type="dataset", cache_dir="path/to/local/folder")
+  from huggingface_hub import snapshot_download
+  snapshot_download(repo_id="EleutherAI/pile-standard-pythia-preshuffled", repo_type="dataset", local_dir="path/to/local/folder")
   ```
 - To download the deduped version, use
   ```py
-  from huggingface_hub import hf_hub_download
-  hf_hub_download(repo_id="EleutherAI/pile-deduped-pythia-preshuffled", repo_type="dataset", cache_dir="path/to/local/folder")
+  from huggingface_hub import snapshot_download
+  snapshot_download(
+      repo_id="EleutherAI/pile-deduped-pythia-preshuffled",
+      repo_type="dataset",
+      revision="4647773ea142ab1ff5694602fa104bbf49088408",
+      local_dir="path/to/local/folder",
+  )
   ```
+
+For the deduped version, check all 21 binary shards and `document.idx` before merging them.
+The [SHA-256 manifest](utils/pile-deduped-preshuffled.sha256) lists the Git LFS object IDs from
+the [dataset revision used above](https://huggingface.co/datasets/EleutherAI/pile-deduped-pythia-preshuffled/tree/4647773ea142ab1ff5694602fa104bbf49088408).
+Run this from the Pythia repository:
+
+```sh
+(cd "path/to/local/folder" && sha256sum --check -) < utils/pile-deduped-preshuffled.sha256
+```
 
 You can now merge the files by using the script `utils/unshard_memmap.py` : 
 
